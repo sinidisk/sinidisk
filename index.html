@@ -1,166 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sinidisk Desktop</title>
-<style>
-  body {
-    margin: 0;
-    background: #c0c0c0;
-    font-family: "Chicago", "Geneva", "Tahoma", sans-serif;
-    overflow: hidden;
-    user-select: none;
-  }
-
-  /* Desktop Icons */
-  .icon {
-    width: 64px;
-    text-align: center;
-    color: black;
-    cursor: pointer;
-    position: absolute;
-  }
-  .icon img {
-    width: 48px;
-    height: 48px;
-    display: block;
-    margin: 0 auto;
-  }
-  .icon span {
-    display: block;
-    font-size: 13px;
-    margin-top: 4px;
-  }
-
-  /* Window style */
-  .window {
-    position: absolute;
-    top: 100px;
-    left: 100px;
-    width: 300px;
-    background: #e0e0e0;
-    border: 2px solid #b0b0b0;
-    box-shadow: 2px 2px #808080;
-    display: none;
-  }
-
-  .title-bar {
-    background: linear-gradient(to bottom, #c0c0c0, #a0a0a0);
-    color: black;
-    font-weight: bold;
-    padding: 3px 6px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    cursor: move;
-  }
-
-  .title-bar button {
-    background: #e0e0e0;
-    border: 1px solid #808080;
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-    font-size: 10px;
-    line-height: 12px;
-  }
-
-  .content {
-    padding: 10px;
-    font-size: 13px;
-    color: black;
-  }
-
-  /* Desktop look */
-  #desktop {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-  }
-
-  /* Links */
-  a {
-    color: blue;
-    text-decoration: none;
-  }
-  a:hover {
-    text-decoration: underline;
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sinidisk Desktop</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="desktop">
-  <div class="icon" style="top: 60px; left: 60px;" onclick="openLink('https://github.com/')">
-    <img src="https://cdn-icons-png.flaticon.com/512/25/25231.png" alt="GitHub">
-    <span>GitHub</span>
+  <div id="desktop">
+    <div class="icon" style="top: 60px; left: 60px;" onclick="openLink('https://github.com/')">
+      <img src="https://cdn-icons-png.flaticon.com/512/25/25231.png" alt="GitHub">
+      <span>GitHub</span>
+    </div>
+
+    <div class="icon" style="top: 160px; left: 60px;" onclick="openLink('https://instagram.com/')">
+      <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram">
+      <span>Instagram</span>
+    </div>
+
+    <div class="icon" style="top: 260px; left: 60px;" onclick="openWindow('about')">
+      <img src="https://cdn-icons-png.flaticon.com/512/181/181536.png" alt="About">
+      <span>About</span>
+    </div>
   </div>
-  <div class="icon" style="top: 160px; left: 60px;" onclick="openLink('https://instagram.com/')">
-    <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram">
-    <span>Instagram</span>
+
+  <!-- About Window -->
+  <div class="window" id="about">
+    <div class="title-bar" onmousedown="dragElement(this.parentElement)">
+      <span>About Sinidisk</span>
+      <button onclick="closeWindow('about')">×</button>
+    </div>
+    <div class="content">
+      <p><b>Sinidisk</b></p>
+      <p>“I am a developer stuck in an artist’s mind or an artist stuck in a developer’s mind.”</p>
+    </div>
   </div>
-  <div class="icon" style="top: 260px; left: 60px;" onclick="openWindow('about')">
-    <img src="https://cdn-icons-png.flaticon.com/512/181/181536.png" alt="About">
-    <span>About</span>
-  </div>
-</div>
 
-<!-- About Window -->
-<div class="window" id="about">
-  <div class="title-bar" onmousedown="dragElement(this.parentElement)">
-    <span>About Sinidisk</span>
-    <button onclick="closeWindow('about')">×</button>
-  </div>
-  <div class="content">
-    <p><b>Sinidisk</b></p>
-    <p>“I am a developer stuck in an artist’s mind or an artist stuck in a developer’s mind.”</p>
-  </div>
-</div>
-
-<script>
-  function openWindow(id) {
-    document.getElementById(id).style.display = "block";
-  }
-
-  function closeWindow(id) {
-    document.getElementById(id).style.display = "none";
-  }
-
-  function openLink(url) {
-    window.open(url, '_blank');
-  }
-
-  // Dragging logic
-  function dragElement(elmnt) {
-    let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
-    const header = elmnt.querySelector(".title-bar");
-    if (header) header.onmousedown = dragMouseDown;
-
-    function dragMouseDown(e) {
-      e.preventDefault();
-      pos3 = e.clientX;
-      pos4 = e.clientY;
-      document.onmouseup = closeDragElement;
-      document.onmousemove = elementDrag;
+  <script>
+    function openWindow(id) {
+      document.getElementById(id).style.display = "block";
     }
 
-    function elementDrag(e) {
-      e.preventDefault();
-      pos1 = pos3 - e.clientX;
-      pos2 = pos4 - e.clientY;
-      pos3 = e.clientX;
-      pos4 = e.clientY;
-      elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
-      elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
+    function closeWindow(id) {
+      document.getElementById(id).style.display = "none";
     }
 
-    function closeDragElement() {
-      document.onmouseup = null;
-      document.onmousemove = null;
+    function openLink(url) {
+      window.open(url, '_blank');
     }
-  }
 
-  dragElement(document.getElementById("about"));
-</script>
+    // Dragging logic
+    function dragElement(elmnt) {
+      let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+      const header = elmnt.querySelector(".title-bar");
+      if (header) header.onmousedown = dragMouseDown;
+
+      function dragMouseDown(e) {
+        e.preventDefault();
+        pos3 = e.clientX;
+        pos4 = e.clientY;
+        document.onmouseup = closeDragElement;
+        document.onmousemove = elementDrag;
+      }
+
+      function elementDrag(e) {
+        e.preventDefault();
+        pos1 = pos3 - e.clientX;
+        pos2 = pos4 - e.clientY;
+        pos3 = e.clientX;
+        pos4 = e.clientY;
+        elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
+        elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
+      }
+
+      function closeDragElement() {
+        document.onmouseup = null;
+        document.onmousemove = null;
+      }
+    }
+
+    dragElement(document.getElementById("about"));
+  </script>
 </body>
 </html>

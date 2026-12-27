@@ -1,85 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sinidisk Desktop</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;800&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="desktop">
-    <div class="icon" style="top: 60px; left: 60px;" onclick="openLink('https://github.com/')">
-      <img src="https://cdn-icons-png.flaticon.com/512/25/25231.png" alt="GitHub">
-      <span>GitHub</span>
-    </div>
-
-    <div class="icon" style="top: 160px; left: 60px;" onclick="openLink('https://instagram.com/')">
-      <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram">
-      <span>Instagram</span>
-    </div>
-
-    <div class="icon" style="top: 260px; left: 60px;" onclick="openWindow('about')">
-      <img src="https://cdn-icons-png.flaticon.com/512/181/181536.png" alt="About">
-      <span>About</span>
-    </div>
-  </div>
-
-  <!-- About Window -->
-  <div class="window" id="about">
-    <div class="title-bar" onmousedown="dragElement(this.parentElement)">
-      <span>About Sinidisk</span>
-      <button onclick="closeWindow('about')">×</button>
-    </div>
-    <div class="content">
-      <p><b>Sinidisk</b></p>
-      <p>“I am a developer stuck in an artist’s mind or an artist stuck in a developer’s mind.”</p>
-    </div>
-  </div>
-
-  <script>
-    function openWindow(id) {
-      document.getElementById(id).style.display = "block";
-    }
-
-    function closeWindow(id) {
-      document.getElementById(id).style.display = "none";
-    }
-
-    function openLink(url) {
-      window.open(url, '_blank');
-    }
-
-    // Dragging logic
-    function dragElement(elmnt) {
-      let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
-      const header = elmnt.querySelector(".title-bar");
-      if (header) header.onmousedown = dragMouseDown;
-
-      function dragMouseDown(e) {
-        e.preventDefault();
-        pos3 = e.clientX;
-        pos4 = e.clientY;
-        document.onmouseup = closeDragElement;
-        document.onmousemove = elementDrag;
-      }
-
-      function elementDrag(e) {
-        e.preventDefault();
-        pos1 = pos3 - e.clientX;
-        pos2 = pos4 - e.clientY;
-        pos3 = e.clientX;
-        pos4 = e.clientY;
-        elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
-        elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
-      }
-
-      function closeDragElement() {
-        document.onmouseup = null;
-        document.onmousemove = null;
-      }
-    }
-
-    dragElement(document.getElementById("about"));
-  </script>
+<button id="cd" aria-label="Ouvrir le menu" aria-expanded="false"><img src="logos/cd.svg" alt=""></button>
+<nav id="menu" aria-label="Menu" inert></nav>
+<main id="page"></main>
+<button id="haut" aria-label="Retour en haut de page">↑</button>
+<script src="script.js"></script>
 </body>
 </html>

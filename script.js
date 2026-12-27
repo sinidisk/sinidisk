@@ -1,0 +1,173 @@
+// ---------- VOS TEXTES ----------
+const ACCUEIL = "Graphical designer,illustrator,photograph and creative director.From Marseille,France. sinidisk@gmail.com";
+const PAGES = {
+  Sinidisk:   { dossier: "Sinidisk",   logo: "sinidisk",   texte: "Sinidisk regroupe tous mes projets graphiques et d'illustrations." },
+  SiniPhoto:  { dossier: "SiniPhoto",  logo: "siniphoto",  texte: "SiniPhoto regroupe tous mes projets photographiques pertinants." },
+  SiniVideo:  { dossier: "SiniVideo",  logo: "sinivideo",  texte: "SiniVideo  regroupe tous mes projets vidéos pertinants." },
+  Downloaded: { dossier: "Downloaded", logo: "downloaded", texte: "Downloaded est un média digital sur le paysage artistique provençal avec des influences d'estetiques du vieux Internet." },
+  endeNeka:   { dossier: "EndeNeka",   logo: "endeneka",   texte: "endeNeka est un projet personel racontant une histoire dramatique se déclinant sous plusieurs médiums." }
+};
+const COULEURS = ["#e10600", "#0038ff", "#008a2e", "#c400b5", "#d95300", "#6a00ff"];
+// --------------------------------
+
+const $ = s => document.querySelector(s);
+const page = $("#page"), menu = $("#menu"), cd = $("#cd");
+let donnees = { logos: {}, pages: {} }, anim = 0, couleur = 0, demande = 0;
+const logo = nom => donnees.logos[nom] || `logos/${nom}.svg`;
+
+const videos = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.src = e.target.dataset.src;
+  videos.unobserve(e.target);
+}), { rootMargin: "300px" });
+
+function el(tag, props = {}, ...enfants) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...enfants);
+  return n;
+}
+
+// Luminance relative (WCAG) d'une couleur [r, v, b] entre 0 et 1
+const luminance = c => c.map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+  .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+
+function hslVersRvb(h, s, l) {
+  const f = n => { const k = (n + h / 30) % 12; return l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return [f(0), f(8), f(4)];
+}
+
+// Teinte opposée sur la roue chromatique, éclaircie (ou assombrie) jusqu'à un contraste lisible
+function complementaire(hex) {
+  const rvb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const [r, v, b] = rvb, max = Math.max(...rvb), d = max - Math.min(...rvb);
+  const teinte = !d ? 0 : max === r ? (v - b) / d + 6 : max === v ? (b - r) / d + 2 : (r - v) / d + 4;
+  const h = (teinte * 60 + 180) % 360, s = d ? .9 : 0;
+  const lum = luminance(rvb), clair = lum < .25;
+  let l = clair ? .85 : .25;
+  while (l > 0 && l < 1) {
+    const fond = luminance(hslVersRvb(h, s, l));
+    if ((Math.max(lum, fond) + .05) / (Math.min(lum, fond) + .05) >= 3) break; // seuil WCAG pour les grands textes
+    l += clair ? .01 : -.01;
+  }
+  return `hsl(${h} ${s * 100}% ${l * 100}%)`;
+}
+
+function colorer(zone, c) {
+  zone.style.setProperty("--c", c);
+  zone.style.setProperty("--fond", complementaire(c));
+}
+
+function accueil() {
+  const dvd = el("div", { id: "dvd" });
+  const texte = () => el("div", { className: "texte" }, el("p", { textContent: ACCUEIL }));
+  const noir = texte();
+  noir.classList.add("noir");
+  noir.setAttribute("aria-hidden", "true");
+  const zone = el("section", { className: "accueil" }, dvd, texte(), noir);
+  colorer(zone, COULEURS[couleur]);
+  zone.style.setProperty("--logo", `url("${logo("logo")}")`);
+  page.replaceChildren(zone);
+
+  const img = new Image();
+  img.src = logo("logo");
+  img.onload = img.onerror = () => {
+    if (!zone.isConnected) return;
+    cancelAnimationFrame(anim);
+    const ratio = img.naturalHeight / img.naturalWidth || .5;
+    let x = Math.random() * 100, y = Math.random() * 100, vx = 1, vy = 1, avant;
+    const image = t => {
+      const dt = Math.min(t - (avant ?? t), 50) / 1000;
+      avant = t;
+      if (!document.body.classList.contains("open")) {
+        const l = Math.min(240, innerWidth * .4), h = l * ratio;
+        const maxX = zone.clientWidth - l, maxY = zone.clientHeight - h;
+        x += vx * 140 * dt;
+        y += vy * 140 * dt;
+        let choc = false;
+        if (x <= 0 || x >= maxX) { vx = x <= 0 ? 1 : -1; x = Math.max(0, Math.min(x, maxX)); choc = true; }
+        if (y <= 0 || y >= maxY) { vy = y <= 0 ? 1 : -1; y = Math.max(0, Math.min(y, maxY)); choc = true; }
+        if (choc) colorer(zone, COULEURS[couleur = (couleur + 1) % COULEURS.length]);
+        dvd.style.width = l + "px";
+        dvd.style.height = h + "px";
+        dvd.style.transform = `translate(${x}px,${y}px)`;
+        noir.style.maskSize = noir.style.webkitMaskSize = `${l}px ${h}px`;
+        noir.style.maskPosition = noir.style.webkitMaskPosition = `${x}px ${y}px`;
+      }
+      anim = requestAnimationFrame(image);
+    };
+    anim = requestAnimationFrame(image);
+  };
+}
+
+function projet(nom) {
+  const p = PAGES[nom], m = donnees.pages[p.dossier] || { photos: [], videos: [] };
+  const galerie = el("div", { className: "galerie" });
+  m.photos.forEach(src => galerie.append(el("img", { loading: "lazy", src, alt: "" })));
+  m.videos.forEach(src => {
+    const v = el("video", { controls: true, preload: "metadata", playsInline: true });
+    v.dataset.src = src;
+    galerie.append(v);
+    videos.observe(v);
+  });
+  if (!galerie.children.length) galerie.append(el("p", { textContent: `Ajoutez des fichiers dans ${p.dossier}/photos ou ${p.dossier}/videos.` }));
+  page.replaceChildren(el("article", { className: "projet" },
+    el("h1", {}, el("img", { src: logo(p.logo), alt: nom })),
+    el("p", { textContent: p.texte }), galerie));
+}
+
+function placerCD(ouvert) {
+  document.body.classList.toggle("open", ouvert);
+  menu.inert = !ouvert;
+  cd.setAttribute("aria-expanded", ouvert);
+  cd.setAttribute("aria-label", ouvert ? "Fermer le menu" : "Ouvrir le menu");
+  const slot = $("#slot");
+  cd.style.transform = ouvert ? `translateY(${slot.getBoundingClientRect().top - 16}px)` : "";
+}
+
+async function afficher() {
+  const n = ++demande;
+  placerCD(false);
+  page.classList.add("sort");
+  await new Promise(r => setTimeout(r, 250));
+  try {
+    const reponse = await fetch("manifest.json", { cache: "no-store" });
+    if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
+    donnees = await reponse.json();
+  } catch (e) {
+    console.error("manifest.json introuvable : lancez « python3 serveur.py --export »", e);
+  }
+  if (n !== demande) return;
+  cancelAnimationFrame(anim);
+  videos.disconnect();
+  const nom = location.hash.slice(1);
+  Object.hasOwn(PAGES, nom) ? projet(nom) : accueil();
+  construireMenu();
+  scrollTo(0, 0);
+  page.classList.remove("sort");
+}
+
+function construireMenu() {
+  const liens = Object.entries(PAGES).map(([nom, p]) =>
+    el("a", { className: "item", href: "#" + nom }, el("img", { src: logo(p.logo), alt: nom })));
+  liens.splice(2, 0, el("div", { id: "slot" }));
+  menu.replaceChildren(...liens, el("a", { href: "#", textContent: "Accueil" }));
+}
+
+const haut = $("#haut");
+const majHaut = () => haut.classList.toggle("visible",
+  scrollY > 40 && document.documentElement.scrollHeight > innerHeight);
+addEventListener("scroll", majHaut, { passive: true });
+addEventListener("resize", majHaut);
+haut.onclick = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+
+cd.onclick = () => placerCD(!document.body.classList.contains("open"));
+menu.onclick = e => {
+  const a = e.target.closest("a");
+  if (a && a.hash === location.hash) placerCD(false);
+  else if (!a) placerCD(false);
+};
+addEventListener("keydown", e => e.key === "Escape" && placerCD(false));
+addEventListener("resize", () => document.body.classList.contains("open") && placerCD(true));
+addEventListener("hashchange", afficher);
+construireMenu();
+afficher();

@@ -1,5 +1,5 @@
 *{box-sizing:border-box;margin:0}
-body{font-family:"Fira Sans",system-ui,sans-serif;background:#fff;color:#000}
+body{font-family:"Geist",system-ui,sans-serif;background:#fff;color:#000}
 #page{min-height:100vh;min-height:100dvh;transition:filter .45s,opacity .25s}
 .open #page{filter:blur(12px);pointer-events:none}
 #page.sort{opacity:0}
@@ -9,11 +9,11 @@ body{font-family:"Fira Sans",system-ui,sans-serif;background:#fff;color:#000}
 #cd:hover img,.open #cd img{rotate:180deg}
 :focus-visible{outline:3px solid #000;outline-offset:4px}
 
-#menu{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:auto;opacity:0;visibility:hidden;transition:.35s}
+#menu{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;overflow:auto;opacity:0;visibility:hidden;transition:.35s}
 .open #menu{opacity:1;visibility:visible}
 #menu a{color:#000}
 #menu .item{width:min(240px,70vw);height:min(80px,11vh);flex:none;padding:8px;background:#fff;border:3px solid #000}
-#menu .item:hover{box-shadow:6px 6px 0 #000;translate:-3px -3px}
+#menu .item[aria-current],#menu .item:hover{box-shadow:6px 6px 0 #000;translate:-3px -3px}
 .item img{width:100%;height:100%;object-fit:contain}
 #slot{height:64px;flex:none}
 
@@ -29,10 +29,16 @@ body{font-family:"Fira Sans",system-ui,sans-serif;background:#fff;color:#000}
 .projet{max-width:1000px;margin:auto;padding:112px 20px 96px}
 .projet h1 img{display:block;width:min(360px,100%);max-height:180px;object-fit:contain;object-position:left}
 .projet>p{font-size:1.25rem;line-height:1.5;max-width:60ch;margin:24px 0 40px}
+.projet a{color:inherit;overflow-wrap:anywhere}
+.projet .portrait{display:block;width:min(420px,100%);height:auto;border:3px solid #000}
+.projet h2{margin:16px 0 20px}
+.contacts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:16px}
+.contacts a{display:block;padding:12px 20px;border:3px solid #000;font-weight:800;text-decoration:none}
+.contacts a:hover{box-shadow:6px 6px 0 #000;translate:-3px -3px}
 .galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px;align-items:start}
 .galerie img,.galerie video{display:block;width:100%;border:3px solid #000}
 .galerie img{min-height:80px}
-#haut{position:fixed;z-index:10;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;background:#fff;color:#000;border:3px solid #000;font:800 1.6rem/1 "Fira Sans",system-ui,sans-serif;cursor:pointer;opacity:0;visibility:hidden;transition:.25s}
+#haut{position:fixed;z-index:10;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;background:#fff;color:#000;border:3px solid #000;font:800 1.6rem/1 "Geist",system-ui,sans-serif;cursor:pointer;opacity:0;visibility:hidden;transition:.25s}
 #haut.visible{opacity:1;visibility:visible}
 #haut:hover{box-shadow:6px 6px 0 #000;translate:-3px -3px}
 .open #haut{opacity:0;visibility:hidden}

@@ -1,13 +1,27 @@
 // ---------- VOS TEXTES ----------
 const ACCUEIL = "Graphical designer,illustrator,photograph and creative director.From Marseille,France. sinidisk@gmail.com";
 const PAGES = {
-  Sinidisk:   { dossier: "Sinidisk",   logo: "sinidisk",   texte: "Sinidisk regroupe tous mes projets graphiques et d'illustrations." },
-  SiniPhoto:  { dossier: "SiniPhoto",  logo: "siniphoto",  texte: "SiniPhoto regroupe tous mes projets photographiques pertinants." },
-  SiniVideo:  { dossier: "SiniVideo",  logo: "sinivideo",  texte: "SiniVideo  regroupe tous mes projets vidéos pertinants." },
-  Downloaded: { dossier: "Downloaded", logo: "downloaded", texte: "Downloaded est un média digital sur le paysage artistique provençal avec des influences d'estetiques du vieux Internet." },
-  endeNeka:   { dossier: "EndeNeka",   logo: "endeneka",   texte: "endeNeka est un projet personel racontant une histoire dramatique se déclinant sous plusieurs médiums." }
+  Sinidisk:   { dossier: "Sinidisk",   logo: "sinidisk",   texte: "Sinidisk regroupe tous mes projets graphiques et d'illustrations pertinents." },
+  SiniPhoto:  { dossier: "SiniPhoto",  logo: "siniphoto",  texte: "SiniPhoto regroupe tous mes projets photographiques pertinents." },
+  SiniVideo:  { dossier: "SiniVideo",  logo: "sinivideo",  texte: "SiniVideo  regroupe tous mes projets vidéos pertinents." },
+  Downloaded: { dossier: "Downloaded", logo: "downloaded", texte: "Downloaded est un média digital sur le paysage artistique provençal avec des influences d'estetiques du vieux Internet. https://www.instagram.com/downloadedmedia/ https://www.tiktok.com/@downloadedmedia" },
+  endeNeka:   { dossier: "EndeNeka",   logo: "endeneka",   texte: "endeNeka est un projet personel racontant une histoire dramatique se déclinant sous plusieurs médiums. https://www.instagram.com/endeneka/ https://www.youtube.com/@endeneka8456" },
+  APropos:    { titre: "À propos", logo: "apropos" }
 };
-const COULEURS = ["#e10600", "#0038ff", "#008a2e", "#c400b5", "#d95300", "#6a00ff"];
+// ---------- PAGE « À PROPOS » : modifiez les textes et les liens ici ----------
+const A_PROPOS = {
+  portrait: "apropos/portrait.jpg",
+  description: [
+    "Je suis SiniDisk, artiste et fondateur du média indépendant Downloaded, dédié à la mise en avant du paysage créatif du sud de la France, ainsi que du projet artistique EndeNeka, qui se déploie sur plusieurs disciplines. Mon univers s’inscrit dans l’art d’internet, entre les artistes Newgrounds et MySpace de l’époque — comme So-Me et Eddsworld — et le mouvement néo-Y2K incarné par Terrell ou Timothy Luke. Actuellement en licence d’arts plastiques, je souhaite poursuivre cette exploration multidisciplinaire et approfondir ma culture artistique.",
+    "I am SiniDisk, artist and founder of the independent media Downloaded, dedicated to highlighting the creative landscape of southern France, as well as the artistic project EndeNeka, which is being implemented in several disciplines. My universe is part of the art of the internet, between artists like Newgrounds and MySpace at the time—such as So-Me and Eddsworld—and the neo-Y2K movement embodied by Terrell or Timothy Luke. Currently studying for a bachelor’s degree in fine arts, I wish to continue this multidisciplinary exploration and deepen my artistic culture."
+  ],
+  liens: [
+    ["E-mail", "mailto:sinidisk@gmail.com"],
+    ["Instagram", "/https://www.instagram.com/sinidisk/"],
+    ["YouTube", "https://www.youtube.com/@SiniDisk"]
+  ]
+};
+const COULEURS = ["#e10600", "#0038ff", "#008a2e", "#c400b5", "#d95300", "#6a00ff", "#00a6b5", "#b5a800", "#ff006a", "#00b359", "#3d00b3"];
 // --------------------------------
 
 const $ = s => document.querySelector(s);
@@ -99,6 +113,25 @@ function accueil() {
   };
 }
 
+// Rend cliquables les adresses écrites dans un texte
+function paragraphe(t) {
+  return el("p", {}, ...t.split(/(https?:\/\/\S+)/).map((m, i) =>
+    i % 2 ? el("a", { href: m, textContent: m, target: "_blank", rel: "noopener" }) : m));
+}
+
+const entete = p => el("h1", {}, el("img", { src: logo(p.logo), alt: p.titre }));
+
+function aPropos() {
+  const liens = A_PROPOS.liens.map(([nom, href]) => el("li", {},
+    el("a", { href, textContent: nom, target: href.startsWith("http") ? "_blank" : "", rel: "noopener" })));
+  page.replaceChildren(el("article", { className: "projet" },
+    entete(PAGES.APropos),
+    el("img", { className: "portrait", src: A_PROPOS.portrait, alt: "Portrait" }),
+    ...A_PROPOS.description.map(paragraphe),
+    el("h2", { textContent: "Réseaux et contact" }),
+    el("ul", { className: "contacts" }, ...liens)));
+}
+
 function projet(nom) {
   const p = PAGES[nom], m = donnees.pages[p.dossier] || { photos: [], videos: [] };
   const galerie = el("div", { className: "galerie" });
@@ -111,8 +144,8 @@ function projet(nom) {
   });
   if (!galerie.children.length) galerie.append(el("p", { textContent: `Ajoutez des fichiers dans ${p.dossier}/photos ou ${p.dossier}/videos.` }));
   page.replaceChildren(el("article", { className: "projet" },
-    el("h1", {}, el("img", { src: logo(p.logo), alt: nom })),
-    el("p", { textContent: p.texte }), galerie));
+    entete({ ...p, titre: nom }),
+    paragraphe(p.texte), galerie));
 }
 
 function placerCD(ouvert) {
@@ -140,7 +173,7 @@ async function afficher() {
   cancelAnimationFrame(anim);
   videos.disconnect();
   const nom = location.hash.slice(1);
-  Object.hasOwn(PAGES, nom) ? projet(nom) : accueil();
+  nom === "APropos" ? aPropos() : Object.hasOwn(PAGES, nom) ? projet(nom) : accueil();
   construireMenu();
   scrollTo(0, 0);
   page.classList.remove("sort");
@@ -148,8 +181,9 @@ async function afficher() {
 
 function construireMenu() {
   const liens = Object.entries(PAGES).map(([nom, p]) =>
-    el("a", { className: "item", href: "#" + nom }, el("img", { src: logo(p.logo), alt: nom })));
-  liens.splice(2, 0, el("div", { id: "slot" }));
+    el("a", { className: "item", href: "#" + nom, ariaCurrent: location.hash === "#" + nom ? "page" : null },
+      el("img", { src: logo(p.logo), alt: p.titre || nom })));
+  liens.splice(3, 0, el("div", { id: "slot" }));
   menu.replaceChildren(...liens, el("a", { href: "#", textContent: "Accueil" }));
 }
 

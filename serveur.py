@@ -40,6 +40,9 @@ class Site(SimpleHTTPRequestHandler):
 if "--export" in sys.argv:
     (RACINE / "manifest.json").write_bytes(manifest())
     print("manifest.json généré")
+    for f in RACINE.glob("*/videos/*"):
+        if b"hvc1" in (d := f.read_bytes()) or b"hev1" in d:
+            print(f"ATTENTION : {f.name} est en HEVC (H.265), à convertir en H.264")
 else:
     serveur = ThreadingHTTPServer(("127.0.0.1", 8000), partial(Site, directory=str(RACINE)))
     print("Site : http://localhost:8000 (Ctrl+C pour arrêter)")

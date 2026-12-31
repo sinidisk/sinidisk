@@ -1,45 +1,520 @@
-*{box-sizing:border-box;margin:0}
-body{font-family:"Geist",system-ui,sans-serif;background:#ffffff;color:#000}
-#page{min-height:100vh;min-height:100dvh;transition:filter .45s,opacity .25s}
-.open #page{filter:blur(12px);pointer-events:none}
-#page.sort{opacity:0}
+/* =====================================================================
+   1. BASE & FOND GLOBAL (Pinstripes Mac OS X Tiger)
+   ===================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
 
-#cd{position:fixed;z-index:30;top:16px;left:calc(50% - 32px);width:64px;height:64px;border:0;background:none;cursor:pointer;border-radius:50%;transition:transform .5s cubic-bezier(.6,0,.2,1)}
-#cd img{width:100%;display:block;transition:rotate .6s}
-#cd:hover img,.open #cd img{rotate:180deg}
-:focus-visible{outline:3px solid #000;outline-offset:4px}
+body {
+  font-family: "Lucida Grande", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #f5f5f5 0px,
+      #f5f5f5 2px,
+      #ebebeb 2px,
+      #ebebeb 4px
+    ),
+    #f0f0f0;
+  color: #222;
+}
 
-#menu{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;overflow:auto;opacity:0;visibility:hidden;transition:.35s}
-.open #menu{opacity:1;visibility:visible}
-#menu a{color:#000}
-#menu .item{width:min(240px,70vw);height:min(80px,11vh);flex:none;padding:8px;background:#fff;border:3px solid #000}
-#menu .item[aria-current],#menu .item:hover{translate:-3px 0px}
-.item img{width:100%;height:100%;object-fit:contain}
-#slot{height:64px;flex:none}
+#page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  transition: filter 0.45s, opacity 0.25s;
+}
 
-@property --c{syntax:"<color>";inherits:true;initial-value:#000}
-@property --fond{syntax:"<color>";inherits:true;initial-value:#fff}
-.accueil{background:var(--fond);transition:--c .3s,--fond .3s;position:relative;height:100vh;height:100dvh;overflow:hidden}
-#dvd{position:absolute;top:0;left:0;background:var(--c);mask:var(--logo) center/100% 100% no-repeat;-webkit-mask:var(--logo) center/100% 100% no-repeat;will-change:transform}
-.texte{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;font-size:clamp(1.6rem,4.5vw,3.5rem);font-weight:800;line-height:1.15;color:var(--c);pointer-events:none}
-.texte p{max-width:18em}
-/* Copie noire du texte, visible uniquement à l'intérieur de la forme du logo */
-.noir{color:#000;mask-image:var(--logo);-webkit-mask-image:var(--logo);mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}
+.open #page {
+  filter: blur(12px);
+  pointer-events: none;
+}
 
-.projet{max-width:1000px;margin:auto;padding:112px 20px 96px}
-.projet h1 img{display:block;width:min(360px,100%);max-height:180px;object-fit:contain;object-position:left}
-.projet>p{font-size:1.25rem;line-height:1.5;max-width:60ch;margin:24px 0 40px}
-.projet a{color:inherit;overflow-wrap:anywhere}
-.projet .portrait{display:block;width:min(420px,100%);height:auto;border:3px solid #000}
-.projet h2{margin:16px 0 20px}
-.contacts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:16px}
-.contacts a{display:block;padding:12px 20px;border:2px solid #000;font-weight:800;text-decoration:none}
-.contacts a:hover{box-shadow:6px 6px 0 #000;translate:-3px -3px}
-.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px;align-items:start}
-.galerie img,.galerie video{display:block;width:100%;border:3px solid #000}
-.galerie img{min-height:80px}
-#haut{position:fixed;z-index:10;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;background:#fff;color:#000;border:3px solid #000;font:800 1.6rem/1 "Geist",system-ui,sans-serif;cursor:pointer;opacity:0;visibility:hidden;transition:.25s}
-#haut.visible{opacity:1;visibility:visible}
-#haut:hover{box-shadow:6px 6px 0 #000;translate:-3px -3px}
-.open #haut{opacity:0;visibility:hidden}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#page.sort {
+  opacity: 0;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(59, 153, 252, 0.75);
+  outline-offset: 3px;
+}
+
+/* =====================================================================
+   2. BOUTON CD & MENU DE NAVIGATION
+   ===================================================================== */
+#cd {
+  position: fixed;
+  z-index: 30;
+  top: 16px;
+  left: calc(50% - 32px);
+  width: 64px;
+  height: 64px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: transform 0.5s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+#cd img {
+  width: 100%;
+  display: block;
+  transition: rotate 0.6s;
+}
+
+#cd:hover img,
+.open #cd img {
+  rotate: 180deg;
+}
+
+#menu {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 12px;
+  overflow: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.35s;
+  background: linear-gradient(
+    180deg,
+    rgba(235, 235, 235, 0.72) 0%,
+    rgba(205, 205, 205, 0.72) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.open #menu {
+  opacity: 1;
+  visibility: visible;
+}
+
+#menu a {
+  color: #1f1f1f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+#menu .item {
+  width: min(240px, 70vw);
+  height: min(80px, 11vh);
+  flex: none;
+  padding: 8px;
+}
+
+#menu .item[aria-current],
+#menu .item:hover {
+  translate: -3px 0;
+}
+
+.item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#slot {
+  height: 64px;
+  flex: none;
+}
+
+/* =====================================================================
+   3. ACCUEIL — FENÊTRE « ABOUT SINIDISK » (Mac OS X Tiger)
+   ===================================================================== */
+.accueil {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(235, 235, 235, 0.28) 55%,
+      rgba(210, 210, 210, 0.22) 100%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.45) 0px,
+      rgba(255, 255, 255, 0.45) 2px,
+      rgba(0, 0, 0, 0.025) 2px,
+      rgba(0, 0, 0, 0.025) 4px
+    ),
+    #ededed;
+}
+
+.mac-window {
+  width: min(360px, 100%);
+  border-radius: 8px 8px 6px 6px;
+  overflow: hidden;
+  border: 1px solid #8a8a8a;
+  background:
+    #ffffff;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.18),
+    0 4px 10px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.mac-titlebar {
+  position: relative;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: linear-gradient(180deg, #eaeaea 0%, #d4d4d4 50%, #c6c6c6 100%);
+  border-bottom: 1px solid #969696;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  user-select: none;
+}
+
+.mac-lights {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mac-light {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.2),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: filter 0.15s ease;
+}
+
+.mac-light:hover {
+  filter: brightness(1.08);
+}
+
+.mac-light.close {
+  background: radial-gradient(circle at 50% 30%, #ff8a80 0%, #e6453a 65%, #b8251e 100%);
+}
+
+.mac-light.min {
+  background: radial-gradient(circle at 50% 30%, #ffe082 0%, #f5b726 65%, #c98a0b 100%);
+}
+
+.mac-light.max {
+  background: radial-gradient(circle at 50% 30%, #9ef098 0%, #44c43d 65%, #238c1e 100%);
+}
+
+.mac-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: #2b2b2b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
+}
+
+.mac-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 24px 22px;
+  gap: 10px;
+}
+
+.accueil-logo {
+  display: block;
+  width: min(220px, 68%);
+  height: auto;
+  margin-bottom: 4px;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.14));
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.accueil-logo:hover {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.18));
+}
+
+.mac-version {
+  font-size: 11.5px;
+  color: #555;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.mac-divider {
+  width: 100%;
+  height: 1px;
+  margin: 8px 0 4px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 0, 0, 0.14) 20%,
+    rgba(0, 0, 0, 0.14) 80%,
+    transparent
+  );
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.mac-specs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 12px;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 4px 8px;
+}
+
+.mac-specs dt {
+  font-weight: 700;
+  color: #333;
+  text-align: right;
+}
+
+.mac-specs dd {
+  color: #444;
+  margin: 0;
+}
+
+.mac-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.mac-btn {
+  font-family: "Lucida Grande", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  cursor: pointer;
+  color: #222;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  border: 1px solid #8e8e8e;
+  background: linear-gradient(180deg, #fdfdfd 0%, #e4e4e4 49%, #d6d6d6 50%, #ececec 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 3px rgba(0, 0, 0, 0.14);
+  transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.mac-btn:hover {
+  background: linear-gradient(180deg, #e8f3ff 0%, #a8d2ff 49%, #7bb8ff 50%, #c4e0ff 100%);
+  border-color: #4b7bb0;
+  color: #0a2f5c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 6px rgba(30, 115, 215, 0.28);
+}
+
+.mac-btn:active {
+  transform: translateY(1px);
+}
+
+.mac-btn.primary {
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+  border-color: #2663a8;
+  background: linear-gradient(180deg, #6db5ff 0%, #2a85f0 49%, #166fd8 50%, #4d9ef7 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 6px rgba(10, 132, 255, 0.28);
+}
+
+.mac-btn.primary:hover {
+  filter: brightness(1.06);
+  color: #fff;
+}
+
+.mac-footer {
+  font-size: 10.5px;
+  color: #777;
+  margin-top: 4px;
+}
+
+/* =====================================================================
+   4. PAGES PROJETS & À PROPOS
+   ===================================================================== */
+.projet {
+  max-width: 1000px;
+  margin: auto;
+  padding: 112px 20px 96px;
+}
+
+.projet h1 img {
+  display: block;
+  width: min(360px, 100%);
+  max-height: 180px;
+  object-fit: contain;
+  object-position: left;
+}
+
+.projet > p {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  max-width: 60ch;
+  margin: 24px 0 40px;
+}
+
+.projet a {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.projet .portrait {
+  display: block;
+  width: min(420px, 100%);
+  height: auto;
+  border: 1px solid #8a8a8a;
+  border-radius: 6px;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+
+.projet h2 {
+  margin: 16px 0 20px;
+}
+
+/* =====================================================================
+   5. BOUTONS DE CONTACT (Glossy Aqua Pill)
+   ===================================================================== */
+.contacts {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.contacts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 9999px;
+  border: none;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%),
+    rgb(10, 132, 255);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%),
+    color(display-p3 0.04 0.52 1);
+  box-shadow:
+    inset 0 0 3px 1px rgba(255, 255, 255, 0.22),
+    inset 0 0 6px 0 rgba(255, 255, 255, 0.06),
+    0 2px 6px rgba(10, 132, 255, 0.29),
+    0 4px 12px rgba(10, 132, 255, 0.16);
+  transition: opacity 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.contacts a:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 0 4px 1px rgba(255, 255, 255, 0.28),
+    inset 0 0 8px 0 rgba(255, 255, 255, 0.08),
+    0 4px 12px rgba(10, 132, 255, 0.36),
+    0 6px 18px rgba(10, 132, 255, 0.2);
+}
+
+.contacts a:active {
+  transform: translateY(0) scale(0.98);
+  opacity: 0.88;
+}
+
+/* =====================================================================
+   6. GALERIE
+   ===================================================================== */
+.galerie {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.galerie img,
+.galerie video {
+  display: block;
+  width: 100%;
+  border: 1px solid #8f8f8f;
+  border-radius: 5px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.galerie img {
+  min-height: 80px;
+}
+
+/* =====================================================================
+   7. BOUTON RETOUR EN HAUT (#haut) & ACCESSIBILITÉ
+   ===================================================================== */
+#haut {
+  position: fixed;
+  z-index: 10;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fdfdfd 0%, #e2e2e2 49%, #d3d3d3 50%, #eaeaea 100%);
+  color: #333;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  border: 1px solid #8e8e8e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 6px rgba(0, 0, 0, 0.22);
+  font: 700 1.5rem/1 "Lucida Grande", system-ui, sans-serif;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.25s;
+}
+
+#haut.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+#haut:hover {
+  background: linear-gradient(180deg, #e8f3ff 0%, #a8d2ff 49%, #7bb8ff 50%, #c4e0ff 100%);
+  border-color: #4b7bb0;
+  color: #0a2f5c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 3px 10px rgba(30, 115, 215, 0.35);
+  translate: 0 -1px;
+}
+
+.open #haut {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

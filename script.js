@@ -39,7 +39,7 @@ const A_PROPOS = {
   portrait: "apropos/portrait.jpg",
   description: [
     "Je suis SiniDisk, artiste et fondateur du média indépendant Downloaded, dédié à la mise en avant du paysage créatif du sud de la France, ainsi que du projet artistique EndeNeka, qui se déploie sur plusieurs disciplines basé sur l'experience d'un descendant de l'immigration à Marseille. Mon univers s’inscrit dans l’art d’internet, entre les artistes Newgrounds et MySpace de l’époque — comme So-Me, Jamie Hewlett et Eddsworld — et le mouvement néo-Y2K incarné par Terrell ,Froyo Tam ou Timothy Luke. Actuellement en apprentissage sur les arts plastiques, je souhaite poursuivre cette exploration multidisciplinaire et approfondir ma culture artistique.",
-    "II am SiniDisk, artist and founder of the independent media Downloaded, dedicated to highlighting the creative landscape of southern France, as well as the artistic project EndeNeka, which is spread over several disciplines based on the experience of a descendant of immigration in Marseille. My universe is part of the art of the internet, between artists like Newgrounds and MySpace at the time—such as So-Me, Jamie Hewlett and Eddsworld—and the neo-Y2K movement embodied by Terrell, Froyo Tam or Timothy Luke. Currently learning about the visual arts, I wish to continue this multidisciplinary exploration and deepen my artistic culture."
+    "I am SiniDisk, artist and founder of the independent media Downloaded, dedicated to highlighting the creative landscape of southern France, as well as the artistic project EndeNeka, which is spread over several disciplines based on the experience of a descendant of immigration in Marseille. My universe is part of the art of the internet, between artists like Newgrounds and MySpace at the time—such as So-Me, Jamie Hewlett and Eddsworld—and the neo-Y2K movement embodied by Terrell, Froyo Tam or Timothy Luke. Currently learning about the visual arts, I wish to continue this multidisciplinary exploration and deepen my artistic culture."
   ],
   liens: [
     ["E-mail", "mailto:sinidisk@gmail.com"],
@@ -144,7 +144,7 @@ function accueil() {
       el("span", { className: "mac-light min" }),
       el("span", { className: "mac-light max" })
     ),
-    el("span", { className: "mac-title", textContent: "About SiniDisk" })
+    el("span", { className: "mac-title", textContent: "About this Artist" })
   );
 
   const imgLogo = el("img", {
